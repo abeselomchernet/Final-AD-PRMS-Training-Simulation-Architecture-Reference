@@ -37,6 +37,13 @@ export function getStoredSupabaseAnonKey(): string {
   return getEffectiveBrowserEnvValue('VITE_SUPABASE_ANON_KEY');
 }
 
+export function isTrainingSupabaseSyncEnabled(
+  appMode: string = getEffectiveBrowserEnvValue('VITE_APP_MODE'),
+  enabled: string = getEffectiveBrowserEnvValue('VITE_ENABLE_TRAINING_SUPABASE_SYNC')
+): boolean {
+  return appMode.trim().toLowerCase() === 'training' && enabled.trim().toLowerCase() === 'true';
+}
+
 let cachedClient: SupabaseClient | null = null;
 let cachedUrl = '';
 let cachedKey = '';
@@ -51,6 +58,7 @@ export function isSupabaseConfigured(
   url: string = getStoredSupabaseUrl(),
   anonKey: string = getStoredSupabaseAnonKey()
 ): boolean {
+  if (!isTrainingSupabaseSyncEnabled()) return false;
   const cleanUrl = url.trim();
   const cleanKey = anonKey.trim();
   if (!cleanUrl || !cleanKey) return false;

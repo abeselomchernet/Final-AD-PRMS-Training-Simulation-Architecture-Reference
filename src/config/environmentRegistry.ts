@@ -44,8 +44,8 @@ export const ENV_GROUPS: EnvGroupMeta[] = [
     id: 'supabase',
     titleEn: 'Supabase & Authentication',
     titleAm: 'ሱፓቤስ እና ማረጋገጫ',
-    subtitleEn: 'Connect live Supabase Auth and Postgres workspace sync directly in the browser.',
-    subtitleAm: 'ቀጥታ የሱፓቤስ ማረጋገጫ እና የውሂብ ማመሳሰልን በብራውዘር ያገናኙ።',
+    subtitleEn: 'Optional synthetic training-workspace mirror only; it is never the authoritative production database.',
+    subtitleAm: 'ለሰው-ሠራሽ የስልጠና የሥራ ቦታ ማመሳሰያ ብቻ አማራጭ ነው፤ የምርት ዋና የውሂብ ጎታ አይደለም።',
     scopeLabelEn: 'Browser Override · Applied Immediately',
     scopeLabelAm: 'የብራውዘር ቅንብር · ወዲያውኑ ይተገበራል',
     primaryScope: 'browser',
@@ -120,12 +120,12 @@ export const ENV_VARIABLE_REGISTRY: EnvVariableSpec[] = [
     labelEn: 'Supabase Project URL',
     labelAm: 'የሱፓቤስ ፕሮጀክት ዩ አር ኤል',
     descriptionEn:
-      'Supabase training project URL (default: https://vzjojdnttsfdwynumxtv.supabase.co). Found in Project Settings -> Data API / General.',
-    descriptionAm: 'የሱፓቤስ የስልጠና ፕሮጀክት URL (ነባሪ: https://vzjojdnttsfdwynumxtv.supabase.co)።',
+      'Approved non-production Supabase training project URL. It stays inactive until training sync is explicitly enabled.',
+    descriptionAm: 'የተፈቀደ የምርት-ያልሆነ የሱፓቤስ የስልጠና ፕሮጀክት URL። የስልጠና ማመሳሰያ በግልጽ እስካልነቃ ድረስ ንቁ አይሆንም።',
     scope: 'browser',
     inputKind: 'url',
-    defaultValue: 'https://vzjojdnttsfdwynumxtv.supabase.co',
-    placeholder: 'https://vzjojdnttsfdwynumxtv.supabase.co',
+    defaultValue: '',
+    placeholder: 'https://training-project.supabase.co',
     sensitive: false,
   },
   {
@@ -141,6 +141,22 @@ export const ENV_VARIABLE_REGISTRY: EnvVariableSpec[] = [
     inputKind: 'text',
     defaultValue: '',
     placeholder: 'sb_publishable_...',
+    sensitive: false,
+  },
+  {
+    key: 'VITE_ENABLE_TRAINING_SUPABASE_SYNC',
+    groupId: 'supabase',
+    labelEn: 'Enable Synthetic Training Supabase Sync',
+    labelAm: 'ሰው-ሠራሽ የስልጠና Supabase ማመሳሰያ አንቃ',
+    descriptionEn:
+      'Defaults to False. Enable only for an approved non-production project containing synthetic training data; it is ignored outside training mode.',
+    descriptionAm:
+      'ነባሪው False ነው። ሰው-ሠራሽ የስልጠና ውሂብ ላለው ለተፈቀደ የምርት-ያልሆነ ፕሮጀክት ብቻ ያንቁ፤ ከስልጠና ሁነታ ውጭ ችላ ይባላል።',
+    scope: 'browser',
+    inputKind: 'boolean',
+    options: ['False', 'True'],
+    defaultValue: 'False',
+    placeholder: 'False',
     sensitive: false,
   },
 
@@ -754,6 +770,7 @@ export const ENV_VARIABLE_REGISTRY: EnvVariableSpec[] = [
 export const BROWSER_ENV_STORAGE_KEYS: Record<string, string> = {
   VITE_SUPABASE_URL: 'PRMS_SUPABASE_URL',
   VITE_SUPABASE_ANON_KEY: 'PRMS_SUPABASE_ANON_KEY',
+  VITE_ENABLE_TRAINING_SUPABASE_SYNC: 'PRMS_ENABLE_TRAINING_SUPABASE_SYNC',
   VITE_APP_MODE: 'PRMS_ENV_VITE_APP_MODE',
   VITE_API_BASE_URL: 'PRMS_ENV_VITE_API_BASE_URL',
   VITE_WS_BASE_URL: 'PRMS_ENV_VITE_WS_BASE_URL',

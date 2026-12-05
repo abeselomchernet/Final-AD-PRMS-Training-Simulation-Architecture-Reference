@@ -5,6 +5,7 @@ import {
   classifySupabaseKeyFormat,
   getSupabaseClient,
   isSupabaseConfigured,
+  isTrainingSupabaseSyncEnabled,
   setSupabaseCredentials,
 } from '../../src/lib/supabase';
 import { sanitizeSupabaseId } from '../../src/services/supabaseAuthService';
@@ -50,8 +51,20 @@ describe('Supabase Workspace, Summary & Offline Fallback', () => {
     expect(isSupabaseConfigured('https://MY_SUPABASE_PROJECT.supabase.co', 'sb_publishable_123')).toBe(false);
     expect(isSupabaseConfigured('not-a-url', 'sb_publishable_123')).toBe(false);
     expect(isSupabaseConfigured('https://vzjojdnttsfdwynumxtv.supabase.co', 'sb_secret_private_123')).toBe(false);
+    expect(isSupabaseConfigured('https://vzjojdnttsfdwynumxtv.supabase.co', 'sb_publishable_training_123')).toBe(false);
+
+    setBrowserEnvOverrides({
+      VITE_APP_MODE: 'training',
+      VITE_ENABLE_TRAINING_SUPABASE_SYNC: 'True',
+    });
+
+    expect(isTrainingSupabaseSyncEnabled()).toBe(true);
     expect(isSupabaseConfigured('https://vzjojdnttsfdwynumxtv.supabase.co', 'sb_publishable_training_123')).toBe(true);
     expect(isSupabaseConfigured('https://vzjojdnttsfdwynumxtv.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9')).toBe(true);
+
+    setBrowserEnvOverrides({ VITE_APP_MODE: 'production' });
+    expect(isTrainingSupabaseSyncEnabled()).toBe(false);
+    expect(isSupabaseConfigured('https://vzjojdnttsfdwynumxtv.supabase.co', 'sb_publishable_training_123')).toBe(false);
 
     expect(classifySupabaseKeyFormat('sb_publishable_abc')).toBe('publishable');
     expect(classifySupabaseKeyFormat('sb_secret_abc')).toBe('prohibited-secret');
@@ -110,6 +123,8 @@ describe('Supabase Workspace, Summary & Offline Fallback', () => {
 
   it('reports schema-missing honestly when Auth and Data API respond but AD-PRMS tables are absent', async () => {
     setBrowserEnvOverrides({
+      VITE_APP_MODE: 'training',
+      VITE_ENABLE_TRAINING_SUPABASE_SYNC: 'True',
       VITE_SUPABASE_URL: 'https://vzjojdnttsfdwynumxtv.supabase.co',
       VITE_SUPABASE_ANON_KEY: 'sb_publishable_training_valid_format',
     });

@@ -70,6 +70,7 @@ describe('Environment Groups Registry, Dynamic Getters & System Admin RBAC', () 
     [
       'VITE_SUPABASE_URL',
       'VITE_SUPABASE_ANON_KEY',
+      'VITE_ENABLE_TRAINING_SUPABASE_SYNC',
       'VITE_APP_MODE',
       'VITE_API_BASE_URL',
       'VITE_WS_BASE_URL',
@@ -143,7 +144,7 @@ describe('Environment Groups Registry, Dynamic Getters & System Admin RBAC', () 
     expect(getVapidPublicKey()).toBe('BTestVapidKey123');
     expect(getStoredSupabaseUrl()).toBe('https://vzjojdnttsfdwynumxtv.supabase.co');
     expect(getStoredSupabaseAnonKey()).toBe('sb_publishable_test_public_key_1234');
-    expect(isSupabaseConfigured()).toBe(true);
+    expect(isSupabaseConfigured()).toBe(false);
     expect(isProductionApiConfigured()).toBe(true);
 
     // Ensure non-VITE server keys and sb_secret_/DB passwords never persist in localStorage
@@ -160,7 +161,7 @@ describe('Environment Groups Registry, Dynamic Getters & System Admin RBAC', () 
     expect(getAppRuntimeMode()).toBe('training');
     expect(getApiBaseUrl()).toBe('');
     expect(getWsBaseUrl()).toBe('');
-    expect(getStoredSupabaseUrl()).toBe('https://vzjojdnttsfdwynumxtv.supabase.co');
+    expect(getStoredSupabaseUrl()).toBe('');
     expect(isSupabaseConfigured()).toBe(false);
   });
 
@@ -245,7 +246,7 @@ describe('Environment Groups Registry, Dynamic Getters & System Admin RBAC', () 
 
     expect(getApiBaseUrl()).toBe('https://api.addis.example.et');
     expect(screen.queryByText('Supabase: Connected')).not.toBeInTheDocument();
-    expect(screen.getByText(/Supabase: Configured \(Verification Pending\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Supabase: Offline \/ Key Not Configured/i)).toBeInTheDocument();
     expect(screen.getByTestId('latest-audit-action').textContent).toBe(
       'Environment Runtime Overrides Updated'
     );
