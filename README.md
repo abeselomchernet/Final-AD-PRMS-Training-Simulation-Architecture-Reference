@@ -68,8 +68,10 @@ DATABASE_URL="$ADMIN_DATABASE_URL" BACKUP_ENCRYPTION_PASSPHRASE="..." VERIFY_RES
    - **Framework preset**: `Vite`
    - **Build command**: `npm run build:frontend`
    - **Build output directory**: `dist/client`
-3. Add **only** public frontend variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` as `sb_publishable_...`, and `VITE_APP_MODE=training`). Express (`dist/server.js`), SQLite, and MCP (`dist/mcp-server.js`) must never be deployed to Cloudflare Pages.
+3. Add **only** public frontend variables. Supabase is disabled by default: set `VITE_APP_MODE=training`, an approved non-production `VITE_SUPABASE_URL`, a public `VITE_SUPABASE_ANON_KEY` (`sb_publishable_...`), and `VITE_ENABLE_TRAINING_SUPABASE_SYNC=True` only for synthetic workspace mirroring. It is never the authoritative production database. Express (`dist/server.js`), SQLite, and MCP (`dist/mcp-server.js`) must never be deployed to Cloudflare Pages.
 
 ## Deploying to Vercel (Optional Legacy Parity)
 
 Vercel auto-detects `vercel.json` (`vite` framework, `npm ci`, `npm run build:frontend`, output directory `dist/client`, SPA rewrites, and security headers). Automated GitHub Actions deployment in `deploy-vercel.yml` activates only if `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` repository secrets are added.
+
+See [`docs/ADR-003_SUPABASE_TRAINING_INTEGRATION_BOUNDARY.md`](docs/ADR-003_SUPABASE_TRAINING_INTEGRATION_BOUNDARY.md) before connecting any Supabase project. No Supabase migration in this repository is an authorization to admit production data or replace the Django/PostgreSQL production core.
